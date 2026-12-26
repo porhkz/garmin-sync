@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Sync Garmin Connect data into the Ironman Google Drive folder.
+"""Sync Garmin Connect data into a folder (by default My Drive/Ironman in Google Drive).
 
 Uses Garmin's official Personal API (read-only) via the
 garmin-connect-personal-api-python package. Writes into a folder that
@@ -18,6 +18,9 @@ Usage:
   python3 garmin_sync.py                    # last 3 days (default, for the daily job)
   python3 garmin_sync.py --since 2026-11-02 # backfill
   python3 garmin_sync.py --days 7 --out "/path/to/Ironman"
+
+The output folder defaults to $GARMIN_SYNC_OUT, else My Drive/Ironman in the
+first Google Drive for desktop account found.
 
 The Garmin API key is read from ~/.config/garmin/connect-personal-api-key
 (chmod 600) or the GARMIN_PERSONAL_API_KEY environment variable. Never pass it
@@ -241,7 +244,7 @@ def sync_profile(client, root: Path) -> None:
 
 def main() -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--out", type=Path, default=DEFAULT_OUT, help="Ironman folder (Drive for desktop path)")
+    p.add_argument("--out", type=Path, default=DEFAULT_OUT, help="output folder (default: $GARMIN_SYNC_OUT or My Drive/Ironman)")
     p.add_argument("--days", type=int, default=3, help="look-back window in days (default 3)")
     p.add_argument("--since", type=date.fromisoformat, help="backfill from this date (YYYY-MM-DD)")
     p.add_argument("--no-wellness", action="store_true", help="skip HRV/sleep/body battery")
