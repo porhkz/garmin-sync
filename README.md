@@ -68,11 +68,14 @@ garmin/
   activities/<date>_<type>_<id>.json  activity summary, details and linked planned workout
   wellness/YYYY-MM-DD.json       HRV, sleep, body battery, stress, HR, weight, hydration, food log
   profile.json                   HR zones, max/threshold HR and other watch settings
-  last_sync.json                 when the last sync ran
+  last_sync.json                 result of the last sync: ok, partial or failed, and what failed
 ```
 
 The last two days of wellness data are fetched again on every run, because
 Garmin finalises sleep and HRV the next morning.
+
+If your Mac has been off for a while, the next scheduled run goes back to the last
+good sync, so there are no gaps.
 
 ## Everyday use
 
@@ -87,6 +90,8 @@ tail -f ~/.garmin-sync/sync.log
 ~/.garmin-sync/venv/bin/python garmin_sync.py --since 2026-01-01 -v
 ~/.garmin-sync/venv/bin/python garmin_sync.py --days 7 --out ~/Garmin -v
 ```
+
+Run the tests with `~/.garmin-sync/venv/bin/python -m unittest`.
 
 ## Uninstall
 
@@ -105,8 +110,11 @@ Your synced data stays where it is.
   or `My Drive/Ironman` doesn't exist. Create the folder, or set `GARMIN_SYNC_OUT`.
 - **Authentication errors**: the key may have been revoked. Create a new one,
   then run `rm ~/.config/garmin/connect-personal-api-key && bash install.sh`.
-- **A data type is missing**: if one endpoint fails, the sync logs a warning and
-  carries on, so check `~/.garmin-sync/sync.log`.
+- **A data type is missing**: if one endpoint fails, the sync keeps any data it
+  already had, carries on, and retries on later runs for 30 days. `last_sync.json`
+  lists what failed, and you get a macOS notification when something new breaks.
+  To retry older data, run by hand with `--since`. Details are in
+  `~/.garmin-sync/sync.log`.
 
 ## Security
 
